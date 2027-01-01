@@ -1,0 +1,104 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Solo/Duo Challenge 2027</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #0b0e16;
+  color: #f4f4fa;
+  font-family: Arial, sans-serif;
+}
+header {
+  text-align: center;
+  padding: 55px 20px 35px;
+  background: linear-gradient(135deg,#17132b,#25133d,#101522);
+  border-bottom: 1px solid #49306b;
+}
+.tag { color: #c49aff; letter-spacing: 4px; font-size: 12px; }
+h1 { font-size: clamp(30px,6vw,52px); margin: 15px 0 8px; }
+.subtitle { color: #a7a5b5; }
+main { max-width: 950px; margin: 35px auto; padding: 0 16px; }
+.tabs { display: flex; gap: 10px; margin-bottom: 20px; }
+button {
+  background: #1b2030; color: white; border: 1px solid #34394b;
+  padding: 12px 25px; border-radius: 8px; cursor: pointer;
+  font-weight: bold;
+}
+button.active { background: #743bc0; border-color: #a56bea; }
+.panel {
+  background: #141927; border: 1px solid #292f42;
+  border-radius: 14px; overflow: hidden;
+}
+.panel-title { padding: 20px; font-size: 20px; font-weight: bold; }
+.entry {
+  display: grid; grid-template-columns: 55px 1fr 130px 90px;
+  align-items: center; gap: 12px; padding: 17px 20px;
+  border-top: 1px solid #292f42;
+}
+.entry.head { color: #9298aa; font-size: 11px; letter-spacing: 1px; }
+.rank { color: #c49aff; font-weight: bold; font-size: 19px; }
+.player { font-weight: bold; }
+.tier { color: #c2a0ff; font-size: 13px; }
+.lp { text-align: right; font-weight: bold; }
+.note { text-align: center; color: #737b90; font-size: 12px; margin: 20px; }
+@media(max-width:600px) {
+  .entry { grid-template-columns: 35px 1fr 75px; padding: 14px 10px; }
+  .entry > :nth-child(3) { display: none; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="tag">LEAGUE OF LEGENDS COMMUNITY EVENT</div>
+  <h1>SOLO/DUO CHALLENGE 2027</h1>
+  <div class="subtitle">Wer erklimmt die Rangliste?</div>
+</header>
+<main>
+  <div class="tabs">
+    <button class="active" onclick="showQueue('solo',this)">Solo / Duo</button>
+    <button onclick="showQueue('flex',this)">Flex</button>
+  </div>
+  <section class="panel">
+    <div class="panel-title" id="heading">Solo / Duo Rangliste</div>
+    <div class="entry head">
+      <div>RANG</div><div>SPIELER</div><div>LIGA</div><div class="lp">LP</div>
+    </div>
+    <div id="ranking"></div>
+    <div class="note">Die angezeigten Werte sind Platzhalter. Riot API wird später verbunden.</div>
+  </section>
+</main>
+<script>
+const data = {
+  solo: [
+    {name:"Spieler 1",tier:"Noch nicht eingetragen",lp:"—"},
+    {name:"Spieler 2",tier:"Noch nicht eingetragen",lp:"—"},
+    {name:"Spieler 3",tier:"Noch nicht eingetragen",lp:"—"}
+  ],
+  flex: [
+    {name:"Spieler 1",tier:"Noch nicht eingetragen",lp:"—"},
+    {name:"Spieler 2",tier:"Noch nicht eingetragen",lp:"—"},
+    {name:"Spieler 3",tier:"Noch nicht eingetragen",lp:"—"}
+  ]
+};
+function showQueue(queue,button) {
+  document.querySelectorAll("button").forEach(b=>b.classList.remove("active"));
+  button.classList.add("active");
+  document.getElementById("heading").textContent =
+    queue === "solo" ? "Solo / Duo Rangliste" : "Flex Rangliste";
+  document.getElementById("ranking").innerHTML = data[queue].map((p,i)=>`
+    <div class="entry">
+      <div class="rank">#${i+1}</div>
+      <div class="player">${p.name}</div>
+      <div class="tier">${p.tier}</div>
+      <div class="lp">${p.lp}</div>
+    </div>`).join("");
+}
+showQueue("solo",document.querySelector("button"));
+</script>
+</body>
+</html>
