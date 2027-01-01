@@ -64,6 +64,20 @@ button.active { background: #743bc0; border-color: #a56bea; }
   color: #cd7f32;
 }
 
+
+.rank-emblem {
+  width: 58px;
+  height: 58px;
+  object-fit: contain;
+  vertical-align: middle;
+  filter: drop-shadow(0 3px 6px rgba(0,0,0,0.35));
+}
+
+.player-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
 .tier {
   display: inline-block;
   color: #d7c0ff;
@@ -156,7 +170,10 @@ function renderRanking(queue) {
     return `
       <div class="entry">
         <div class="rank">#${index + 1}</div>
-        <div class="player">${escapeHTML(player.name)}</div>
+        <div class="player-info">
+  ${rank ? '<img class="rank-emblem" src="https://raw.communitydragon.org/latest/plugins/rcp-fe-lol-static-assets/global/default/images/ranked-emblem/emblem-' + rank.tier.toLowerCase() + '.png" alt="' + escapeHTML(rank.tier) + ' Emblem">' : ""}
+  <span>${escapeHTML(player.name)}</span>
+</div>
         <div class="tier">${escapeHTML(tier)}</div>
         <div class="lp">${escapeHTML(lp)}</div>
       </div>
