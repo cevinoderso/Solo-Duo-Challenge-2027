@@ -41,9 +41,40 @@ button.active { background: #743bc0; border-color: #a56bea; }
   border-top: 1px solid #292f42;
 }
 .entry.head { color: #9298aa; font-size: 11px; letter-spacing: 1px; }
-.rank { color: #c49aff; font-weight: bold; font-size: 19px; }
-.player { font-weight: bold; }
-.tier { color: #c2a0ff; font-size: 13px; }
+.rank {
+  color: #c49aff;
+  font-weight: 900;
+  font-size: 21px;
+  min-width: 35px;
+}
+
+.player {
+  font-weight: bold;
+}
+
+.entry:nth-child(1) .rank {
+  color: #ffd700;
+}
+
+.entry:nth-child(2) .rank {
+  color: #c0c0c0;
+}
+
+.entry:nth-child(3) .rank {
+  color: #cd7f32;
+}
+
+.tier {
+  display: inline-block;
+  color: #d7c0ff;
+  background: rgba(139, 92, 246, 0.13);
+  border: 1px solid rgba(167, 139, 250, 0.35);
+  padding: 6px 11px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 0.5px;
+}
 .lp { text-align: right; font-weight: bold; }
 .note { text-align: center; color: #737b90; font-size: 12px; margin: 20px; }
 @media(max-width:600px) {
@@ -69,7 +100,6 @@ button.active { background: #743bc0; border-color: #a56bea; }
       <div>RANG</div><div>SPIELER</div><div>LIGA</div><div class="lp">LP</div>
     </div>
     <div id="ranking"></div>
-    <div class="note">Die angezeigten Werte sind Platzhalter. Riot API wird später verbunden.</div>
   </section>
 </main>
 
