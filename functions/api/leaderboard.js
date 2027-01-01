@@ -1,7 +1,6 @@
 
 const PARTICIPANTS = [
-  // Hier tragen wir später eure Riot IDs ein.
-  // Beispiel: { name: "Cevin", gameName: "Cevin", tagLine: "EUW" }
+  { name: "Cevin", gameName: "Cevin", tagLine: "Cevin" }
 ];
 
 const ROUTING_REGION = "europe";
