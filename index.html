@@ -156,7 +156,40 @@ function renderRanking(queue) {
     ? "Solo / Duo Rangliste"
     : "Flex Rangliste";
 
-  const players = leaderboardData[queue];
+  const tierOrder = [
+  "IRON",
+  "BRONZE",
+  "SILVER",
+  "GOLD",
+  "PLATINUM",
+  "EMERALD",
+  "DIAMOND",
+  "MASTER",
+  "GRANDMASTER",
+  "CHALLENGER"
+];
+
+const divisionOrder = ["IV", "III", "II", "I"];
+
+const players = [...(leaderboardData[queue] || [])].sort((a, b) => {
+  const rankA = a[queue];
+  const rankB = b[queue];
+
+  if (!rankA) return 1;
+  if (!rankB) return -1;
+
+  const tierA = tierOrder.indexOf(rankA.tier);
+  const tierB = tierOrder.indexOf(rankB.tier);
+
+  if (tierA !== tierB) return tierB - tierA;
+
+  const divisionA = divisionOrder.indexOf(rankA.rank);
+  const divisionB = divisionOrder.indexOf(rankB.rank);
+
+  if (divisionA !== divisionB) return divisionB - divisionA;
+
+  return (rankB.leaguePoints || 0) - (rankA.leaguePoints || 0);
+});
 
   if (!players.length) {
     ranking.innerHTML = `
