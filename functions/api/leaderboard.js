@@ -1,6 +1,14 @@
 
 const PARTICIPANTS = [
-  { name: "Cevin", gameName: "Cevin", tagLine: "Cevin" }
+  { name: "Cevin", gameName: "Cevin", tagLine: "Cevin" },
+  { name: "Fate", gameName: "Eros", tagLine: "AH89" },
+  { name: "Joo", gameName: "MT1 Joooo", tagLine: "MT1" },
+  { name: "Tobi", gameName: "Chef Ainsley", tagLine: "EUW" },
+  { name: "Anna", gameName: "mimikyu", tagLine: "eep" },
+  { name: "Sevel", gameName: "Sevel", tagLine: "EUW" },
+  { name: "Kelemor", gameName: "Kelemor", tagLine: "EUW" },
+  { name: "Rakso", gameName: "Blackpink Ahri", tagLine: "Ahri" },
+  { name: "John", gameName: "Chefkoch", tagLine: "2004" }
 ];
 
 const ROUTING_REGION = "europe";
