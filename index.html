@@ -72,33 +72,117 @@ button.active { background: #743bc0; border-color: #a56bea; }
     <div class="note">Die angezeigten Werte sind Platzhalter. Riot API wird später verbunden.</div>
   </section>
 </main>
+
 <script>
-const data = {
-  solo: [
-    {name:"Spieler 1",tier:"Noch nicht eingetragen",lp:"—"},
-    {name:"Spieler 2",tier:"Noch nicht eingetragen",lp:"—"},
-    {name:"Spieler 3",tier:"Noch nicht eingetragen",lp:"—"}
-  ],
-  flex: [
-    {name:"Spieler 1",tier:"Noch nicht eingetragen",lp:"—"},
-    {name:"Spieler 2",tier:"Noch nicht eingetragen",lp:"—"},
-    {name:"Spieler 3",tier:"Noch nicht eingetragen",lp:"—"}
-  ]
+let leaderboardData = {
+  solo: [],
+  flex: []
 };
-function showQueue(queue,button) {
-  document.querySelectorAll("button").forEach(b=>b.classList.remove("active"));
-  button.classList.add("active");
-  document.getElementById("heading").textContent =
-    queue === "solo" ? "Solo / Duo Rangliste" : "Flex Rangliste";
-  document.getElementById("ranking").innerHTML = data[queue].map((p,i)=>`
-    <div class="entry">
-      <div class="rank">#${i+1}</div>
-      <div class="player">${p.name}</div>
-      <div class="tier">${p.tier}</div>
-      <div class="lp">${p.lp}</div>
-    </div>`).join("");
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[char]);
 }
-showQueue("solo",document.querySelector("button"));
+
+function renderRanking(queue) {
+  const heading = document.getElementById("heading");
+  const ranking = document.getElementById("ranking");
+
+  heading.textContent = queue === "solo"
+    ? "Solo / Duo Rangliste"
+    : "Flex Rangliste";
+
+  const players = leaderboardData[queue];
+
+  if (!players.length) {
+    ranking.innerHTML = `
+      <div class="entry">
+        <div colspan="4">Noch keine Teilnehmer vorhanden.</div>
+      </div>`;
+    return;
+  }
+
+  ranking.innerHTML = players.map((player, index) => {
+    const rank = player[queue];
+
+    let tier = "Unranked";
+    let lp = "—";
+
+    if (rank) {
+      tier = `${rank.tier} ${rank.rank}`;
+      lp = `${rank.leaguePoints} LP`;
+    }
+
+    if (player.error) {
+      tier = "API-Fehler";
+      lp = "—";
+    }
+
+    return `
+      <div class="entry">
+        <div class="rank">#${index + 1}</div>
+        <div class="player">${escapeHTML(player.name)}</div>
+        <div class="tier">${escapeHTML(tier)}</div>
+        <div class="lp">${escapeHTML(lp)}</div>
+      </div>
+    `;
+  }).join("");
+}
+
+function showQueue(queue, button) {
+  document.querySelectorAll(".tabs button").forEach(b =>
+    b.classList.remove("active")
+  );
+
+  button.classList.add("active");
+  renderRanking(queue);
+}
+
+async function loadLeaderboard() {
+  const ranking = document.getElementById("ranking");
+
+  ranking.innerHTML = `
+    <div class="entry">
+      <div>Lade Ranglistendaten ...</div>
+    </div>`;
+
+  try {
+    const response = await fetch("/api/leaderboard");
+
+    if (!response.ok) {
+      throw new Error(`Server antwortet mit ${response.status}`);
+    }
+
+    const result = await response.json();
+
+    leaderboardData.solo = result.participants || [];
+    leaderboardData.flex = result.participants || [];
+
+    const activeButton = document.querySelector(".tabs button.active");
+    const queue = activeButton &&
+      activeButton.textContent.toLowerCase().includes("flex")
+      ? "flex"
+      : "solo";
+
+    renderRanking(queue);
+
+  } catch (error) {
+    ranking.innerHTML = `
+      <div class="entry">
+        <div>Fehler beim Laden der Rangliste: ${escapeHTML(error.message)}</div>
+      </div>`;
+  }
+}
+
+showQueue("solo", document.querySelector(".tabs button"));
+loadLeaderboard();
+
+setInterval(loadLeaderboard, 60000);
 </script>
 </body>
 </html>
