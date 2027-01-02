@@ -1,4 +1,5 @@
 
+
 const PARTICIPANTS = [
   { name: "Cevin", gameName: "Cevin", tagLine: "Cevin" },
   { name: "Fate", gameName: "Eros", tagLine: "AH89" },
@@ -28,6 +29,93 @@ async function riotFetch(url, apiKey) {
   return response.json();
 }
 
+// Umrechnung in vergleichbare Gesamt-LP
+function calculateTotalLP(rank) {
+  if (!rank) return null;
+
+  const tierOrder = [
+    "IRON", "BRONZE", "SILVER", "GOLD",
+    "PLATINUM", "EMERALD", "DIAMOND",
+    "MASTER", "GRANDMASTER", "CHALLENGER"
+  ];
+
+  const divisionOrder = ["IV", "III", "II", "I"];
+
+  const tierIndex = tierOrder.indexOf(rank.tier);
+
+  if (tierIndex === -1) return null;
+
+  const divisionIndex = divisionOrder.indexOf(rank.rank);
+
+  const divisionLP = divisionIndex === -1
+    ? 0
+    : divisionIndex * 100;
+
+  return tierIndex * 400 + divisionLP + rank.leaguePoints;
+}
+
+// Speichert nur Änderungen und tägliche Kontrollstände
+async function saveRankSnapshot(db, playerName, queue, rank, capturedAt) {
+  if (!rank) return;
+
+  const totalLP = calculateTotalLP(rank);
+
+  if (totalLP === null) return;
+
+  const berlinDate = new Date(capturedAt).toLocaleDateString(
+    "sv-SE",
+    { timeZone: "Europe/Berlin" }
+  );
+
+  const previous = await db.prepare(`
+    SELECT tier, division, league_points, total_lp, captured_at
+    FROM rank_snapshots
+    WHERE player_name = ? AND queue = ?
+    ORDER BY captured_at DESC
+    LIMIT 1
+  `).bind(playerName, queue).first();
+
+  let shouldSave = !previous;
+
+  if (previous) {
+    const previousDate = new Date(previous.captured_at)
+      .toLocaleDateString("sv-SE", { timeZone: "Europe/Berlin" });
+
+    const rankChanged =
+      previous.total_lp !== totalLP ||
+      previous.tier !== rank.tier ||
+      previous.division !== rank.rank ||
+      previous.league_points !== rank.leaguePoints;
+
+    const newDay = previousDate !== berlinDate;
+
+    shouldSave = rankChanged || newDay;
+  }
+
+  if (!shouldSave) return;
+
+  await db.prepare(`
+    INSERT INTO rank_snapshots (
+      player_name,
+      queue,
+      tier,
+      division,
+      league_points,
+      total_lp,
+      captured_at
+    )
+    VALUES (?, ?, ?, ?, ?, ?, ?)
+  `).bind(
+    playerName,
+    queue,
+    rank.tier,
+    rank.rank || null,
+    rank.leaguePoints,
+    totalLP,
+    capturedAt
+  ).run();
+}
+
 export async function onRequestGet({ env }) {
   if (!env.RIOT_API_KEY) {
     return Response.json(
@@ -37,6 +125,7 @@ export async function onRequestGet({ env }) {
   }
 
   const results = [];
+  const capturedAt = new Date().toISOString();
 
   for (const player of PARTICIPANTS) {
     try {
@@ -50,8 +139,31 @@ export async function onRequestGet({ env }) {
 
       const leagues = await riotFetch(leagueUrl, env.RIOT_API_KEY);
 
-      const solo = leagues.find(entry => entry.queueType === "RANKED_SOLO_5x5");
-      const flex = leagues.find(entry => entry.queueType === "RANKED_FLEX_SR");
+      const solo = leagues.find(
+        entry => entry.queueType === "RANKED_SOLO_5x5"
+      );
+
+      const flex = leagues.find(
+        entry => entry.queueType === "RANKED_FLEX_SR"
+      );
+
+      // Datenbank-Speicherung
+      if (env.DB) {
+        try {
+          await saveRankSnapshot(
+            env.DB, player.name, "SOLO", solo, capturedAt
+          );
+
+          await saveRankSnapshot(
+            env.DB, player.name, "FLEX", flex, capturedAt
+          );
+        } catch (dbError) {
+          console.error(
+            `D1 Speicherfehler bei ${player.name}:`,
+            dbError
+          );
+        }
+      }
 
       results.push({
         name: player.name,
@@ -60,6 +172,7 @@ export async function onRequestGet({ env }) {
         flex: flex || null,
         error: null
       });
+
     } catch (error) {
       results.push({
         name: player.name,
