@@ -107,6 +107,53 @@ button.active {
   white-space: normal;
 }
 
+/* Challenge Highlights */
+.challenge-highlights {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  padding: 18px 20px;
+  border-top: 1px solid #292f42;
+  border-bottom: 1px solid #292f42;
+}
+
+.highlight-card {
+  background: linear-gradient(135deg, #1b2030, #171b29);
+  border: 1px solid #34394b;
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.highlight-label {
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 1px;
+  margin-bottom: 12px;
+}
+
+.highlight-player {
+  font-size: 19px;
+  font-weight: bold;
+  margin-bottom: 5px;
+}
+
+.highlight-value {
+  font-size: 22px;
+  font-weight: 900;
+}
+
+.highlight-description {
+  color: #9298aa;
+  font-size: 11px;
+  margin-top: 7px;
+}
+
+.highlight-empty {
+  color: #9298aa;
+  font-size: 14px;
+  font-weight: bold;
+}
+
 .entry {
   display: grid;
   grid-template-columns: 90px 1fr 150px 120px 145px;
@@ -259,6 +306,11 @@ button.active {
     width: 100%;
     text-align: right;
   }
+
+  .challenge-highlights {
+    grid-template-columns: 1fr;
+    padding: 12px;
+  }
 }
 </style>
 </head>
@@ -301,6 +353,31 @@ button.active {
       </div>
     </div>
 
+    <!-- Challenge Highlights -->
+    <div class="challenge-highlights" id="challengeHighlights">
+
+      <div class="highlight-card">
+        <div class="highlight-label lp-positive">
+          🏆 LP-GEWINNER
+        </div>
+
+        <div id="highlightWinner">
+          <span class="highlight-empty">Lade Daten ...</span>
+        </div>
+      </div>
+
+      <div class="highlight-card">
+        <div class="highlight-label lp-negative">
+          📉 LP-VERLIERER
+        </div>
+
+        <div id="highlightLoser">
+          <span class="highlight-empty">Lade Daten ...</span>
+        </div>
+      </div>
+
+    </div>
+
     <div class="entry head">
       <div>RANG</div>
       <div>SPIELER</div>
@@ -334,6 +411,83 @@ function escapeHTML(value) {
     '"': "&quot;",
     "'": "&#039;"
   })[char]);
+}
+
+/* Challenge Highlights berechnen und anzeigen */
+function renderHighlights(queue) {
+  const winnerElement =
+    document.getElementById("highlightWinner");
+
+  const loserElement =
+    document.getElementById("highlightLoser");
+
+  if (!winnerElement || !loserElement) return;
+
+  const entries = Object.values(historyData)
+    .filter(entry =>
+      entry.queue === queue.toUpperCase() &&
+      Number.isFinite(Number(entry.lp_change))
+    );
+
+  const winners = entries
+    .filter(entry => Number(entry.lp_change) > 0)
+    .sort((a, b) =>
+      Number(b.lp_change) - Number(a.lp_change)
+    );
+
+  const losers = entries
+    .filter(entry => Number(entry.lp_change) < 0)
+    .sort((a, b) =>
+      Number(a.lp_change) - Number(b.lp_change)
+    );
+
+  if (winners.length) {
+    const winner = winners[0];
+
+    winnerElement.innerHTML = `
+      <div class="highlight-player">
+        ${escapeHTML(winner.player_name)}
+      </div>
+
+      <div class="highlight-value lp-positive">
+        +${Number(winner.lp_change)} LP
+      </div>
+
+      <div class="highlight-description">
+        Größter LP-Gewinn im ausgewählten Zeitraum
+      </div>
+    `;
+  } else {
+    winnerElement.innerHTML = `
+      <span class="highlight-empty">
+        Noch keine LP-Gewinne
+      </span>
+    `;
+  }
+
+  if (losers.length) {
+    const loser = losers[0];
+
+    loserElement.innerHTML = `
+      <div class="highlight-player">
+        ${escapeHTML(loser.player_name)}
+      </div>
+
+      <div class="highlight-value lp-negative">
+        ${Number(loser.lp_change)} LP
+      </div>
+
+      <div class="highlight-description">
+        Größter LP-Verlust im ausgewählten Zeitraum
+      </div>
+    `;
+  } else {
+    loserElement.innerHTML = `
+      <span class="highlight-empty">
+        Noch keine LP-Verluste
+      </span>
+    `;
+  }
 }
 
 function renderRanking(queue) {
@@ -387,6 +541,8 @@ function renderRanking(queue) {
       <div class="entry">
         <div>Noch keine Teilnehmer vorhanden.</div>
       </div>`;
+
+    renderHighlights(queue);
     return;
   }
 
@@ -461,6 +617,8 @@ function renderRanking(queue) {
       </div>
     `;
   }).join("");
+
+  renderHighlights(queue);
 }
 
 function showQueue(queue, button) {
