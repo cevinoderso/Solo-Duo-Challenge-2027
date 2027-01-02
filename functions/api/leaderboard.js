@@ -33,25 +33,30 @@ async function riotFetch(url, apiKey) {
 function calculateTotalLP(rank) {
   if (!rank) return null;
 
+  // Master+ verwenden eine gemeinsame LP-Basis
+  const apexTiers = ["MASTER", "GRANDMASTER", "CHALLENGER"];
+
+  if (apexTiers.includes(rank.tier)) {
+    return 2800 + rank.leaguePoints;
+  }
+
   const tierOrder = [
     "IRON", "BRONZE", "SILVER", "GOLD",
-    "PLATINUM", "EMERALD", "DIAMOND",
-    "MASTER", "GRANDMASTER", "CHALLENGER"
+    "PLATINUM", "EMERALD", "DIAMOND"
   ];
 
   const divisionOrder = ["IV", "III", "II", "I"];
 
   const tierIndex = tierOrder.indexOf(rank.tier);
-
-  if (tierIndex === -1) return null;
-
   const divisionIndex = divisionOrder.indexOf(rank.rank);
 
-  const divisionLP = divisionIndex === -1
-    ? 0
-    : divisionIndex * 100;
+  if (tierIndex === -1 || divisionIndex === -1) {
+    return null;
+  }
 
-  return tierIndex * 400 + divisionLP + rank.leaguePoints;
+  return tierIndex * 400 +
+    divisionIndex * 100 +
+    rank.leaguePoints;
 }
 
 // Speichert nur Änderungen und tägliche Kontrollstände
