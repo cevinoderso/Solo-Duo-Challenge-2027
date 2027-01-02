@@ -154,11 +154,18 @@ button.active {
   font-weight: bold;
 }
 
+/* Ranglisten-Zeilen */
 .entry {
   display: grid;
-  grid-template-columns: 90px 1fr 150px 120px 145px;
+  grid-template-columns:
+    70px
+    minmax(140px, 1fr)
+    220px
+    125px
+    90px
+    140px;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   padding: 10px 20px;
   border-top: 1px solid #292f42;
 }
@@ -193,8 +200,8 @@ button.active {
 }
 
 .rank-emblem {
-  width: 75px;
-  height: 75px;
+  width: 65px;
+  height: 65px;
   object-fit: contain;
   vertical-align: middle;
   filter: drop-shadow(0 3px 6px rgba(0,0,0,0.35));
@@ -204,12 +211,56 @@ button.active {
   display: flex;
   align-items: center;
   gap: 8px;
+  min-width: 0;
+}
+
+/* Letzte fünf Spiele */
+.recent-games {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.game-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  width: 35px;
+  flex-shrink: 0;
+}
+
+.game-icon {
+  width: 35px;
+  height: 35px;
+  border-radius: 7px;
+  object-fit: cover;
+  border: 1px solid #34394b;
+  background: #1b2030;
+}
+
+.game-result {
+  font-size: 10px;
+  font-weight: 900;
+  line-height: 12px;
+}
+
+.game-win { color: #39d98a; }
+.game-loss { color: #ff626f; }
+
+.games-loading,
+.games-empty {
+  color: #737b90;
+  font-size: 11px;
+  text-align: center;
 }
 
 .tier {
   display: inline-block;
   position: relative;
-  left: -65px;
+  left: -20px;
   width: fit-content;
   justify-self: center;
   color: #d7c0ff;
@@ -237,17 +288,11 @@ button.active {
 .lp-negative { color: #ff626f; }
 .lp-neutral { color: #9298aa; }
 
-.entry.head > div:nth-child(2) {
-  text-align: left;
-  padding-left: 83px;
-}
-
-.entry.head > div:nth-child(4),
-.entry.head > div:nth-child(5) {
+.entry.head > div:nth-child(n+3) {
   text-align: center;
 }
 
-/* Rote Strafzone für die letzten beiden Plätze */
+/* Rote Strafzone */
 .entry.penalty-zone {
   position: relative;
 }
@@ -269,28 +314,92 @@ button.active {
   margin: 20px;
 }
 
-@media(max-width:700px) {
+@media(max-width:850px) {
   .entry {
-    grid-template-columns: 35px 1fr 90px 110px;
+    grid-template-columns:
+      35px
+      minmax(100px, 1fr)
+      190px
+      90px
+      65px
+      105px;
     padding: 12px 10px;
     gap: 5px;
   }
 
-  .entry > :nth-child(3) {
-    display: none;
+  .rank-emblem {
+    width: 45px;
+    height: 45px;
   }
 
-  .rank-emblem {
-    width: 48px;
-    height: 48px;
+  .game-item {
+    width: 29px;
+  }
+
+  .game-icon {
+    width: 29px;
+    height: 29px;
   }
 
   .tier {
+    left: 0;
+  }
+
+  .challenge-highlights {
+    grid-template-columns: 1fr;
+    padding: 12px;
+  }
+}
+
+@media(max-width:600px) {
+  .entry {
+    grid-template-columns:
+      30px
+      minmax(85px, 1fr)
+      145px
+      55px
+      105px;
+    padding: 10px 8px;
+    gap: 4px;
+  }
+
+  /* Liga ausblenden, Spiele und LP bleiben sichtbar */
+  .entry > :nth-child(4) {
     display: none;
   }
 
-  .entry.head > div:nth-child(2) {
-    padding-left: 0;
+  .entry.head > div:nth-child(4) {
+    display: none;
+  }
+
+  .recent-games {
+    gap: 4px;
+  }
+
+  .game-item {
+    width: 25px;
+  }
+
+  .game-icon {
+    width: 25px;
+    height: 25px;
+  }
+
+  .rank-emblem {
+    width: 35px;
+    height: 35px;
+  }
+
+  .player-info {
+    gap: 3px;
+  }
+
+  .player-info span {
+    font-size: 12px;
+  }
+
+  .game-result {
+    font-size: 9px;
   }
 
   .panel-title {
@@ -307,9 +416,8 @@ button.active {
     text-align: right;
   }
 
-  .challenge-highlights {
-    grid-template-columns: 1fr;
-    padding: 12px;
+  .tier {
+    display: none;
   }
 }
 </style>
@@ -354,7 +462,7 @@ button.active {
     </div>
 
     <!-- Challenge Highlights -->
-    <div class="challenge-highlights" id="challengeHighlights">
+    <div class="challenge-highlights">
 
       <div class="highlight-card">
         <div class="highlight-label lp-positive">
@@ -381,6 +489,7 @@ button.active {
     <div class="entry head">
       <div>RANG</div>
       <div>SPIELER</div>
+      <div>LETZTE 5 GAMES</div>
       <div>LIGA</div>
       <div class="lp">LP</div>
       <div>LP-VERÄNDERUNG</div>
@@ -395,12 +504,26 @@ button.active {
 const HISTORY_API =
   "https://solo-duo-challenge-cron.cevin190499.workers.dev/history";
 
+const MATCHES_API =
+  "https://solo-duo-challenge-cron.cevin190499.workers.dev/matches";
+
 let leaderboardData = {
   solo: [],
   flex: []
 };
 
 let historyData = {};
+
+let matchHistoryData = {
+  solo: {},
+  flex: {}
+};
+
+let matchQueueLoaded = {
+  solo: false,
+  flex: false
+};
+
 let currentQueue = "solo";
 
 function escapeHTML(value) {
@@ -413,7 +536,7 @@ function escapeHTML(value) {
   })[char]);
 }
 
-/* Challenge Highlights berechnen und anzeigen */
+/* Challenge Highlights */
 function renderHighlights(queue) {
   const winnerElement =
     document.getElementById("highlightWinner");
@@ -490,6 +613,121 @@ function renderHighlights(queue) {
   }
 }
 
+/* Match History eines Spielers anzeigen */
+function renderGames(playerName, queue) {
+  const data = matchHistoryData[queue][playerName];
+
+  if (!data) {
+    return `
+      <span class="games-loading">
+        Lädt ...
+      </span>
+    `;
+  }
+
+  if (data.error) {
+    return `
+      <span class="games-empty">
+        Nicht verfügbar
+      </span>
+    `;
+  }
+
+  if (!data.games || !data.games.length) {
+    return `
+      <span class="games-empty">
+        Noch keine Games
+      </span>
+    `;
+  }
+
+  return `
+    <div class="recent-games">
+      ${data.games.slice(0, 5).map(game => {
+        const championId = Number(game.championId);
+
+        const iconURL =
+          Number.isFinite(championId) && championId > 0
+            ? `https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/en_us/v1/champion-icons/${championId}.png`
+            : "";
+
+        return `
+          <div class="game-item"
+               title="${escapeHTML(game.champion)} – ${game.win ? "Sieg" : "Niederlage"}">
+
+            <img
+              class="game-icon"
+              src="${iconURL}"
+              alt="${escapeHTML(game.champion)}"
+              loading="lazy"
+              onerror="this.style.opacity='0.25'"
+            >
+
+            <span class="game-result ${game.win ? "game-win" : "game-loss"}">
+              ${game.win ? "W" : "L"}
+            </span>
+
+          </div>
+        `;
+      }).join("")}
+    </div>
+  `;
+}
+
+/* Match History für alle Spieler nacheinander laden */
+async function loadMatches(queue) {
+  if (matchQueueLoaded[queue]) {
+    return;
+  }
+
+  const players = leaderboardData[queue] || [];
+
+  if (!players.length) return;
+
+  matchQueueLoaded[queue] = true;
+
+  renderRanking(queue);
+
+  for (const player of players) {
+    if (matchHistoryData[queue][player.name]) {
+      continue;
+    }
+
+    try {
+      const response = await fetch(
+        `${MATCHES_API}?queue=${queue}&player=${encodeURIComponent(player.name)}`,
+        { cache: "no-store" }
+      );
+
+      const result = await response.json();
+
+      if (!response.ok || result.error) {
+        throw new Error(
+          result.errorMessage || result.error || "Match History Fehler"
+        );
+      }
+
+      matchHistoryData[queue][player.name] = result;
+
+    } catch (error) {
+      console.error(
+        `Match History für ${player.name} fehlgeschlagen:`,
+        error
+      );
+
+      matchHistoryData[queue][player.name] = {
+        games: [],
+        error: true
+      };
+    }
+
+    if (currentQueue === queue) {
+      renderRanking(queue);
+    }
+  }
+}
+
+/* Rangliste */
 function renderRanking(queue) {
   const heading = document.getElementById("heading");
   const ranking = document.getElementById("ranking");
@@ -602,18 +840,32 @@ function renderRanking(queue) {
 
     return `
       <div class="entry ${penaltyClass}">
-        <div class="rank ${rankClass}">#${index + 1}</div>
+
+        <div class="rank ${rankClass}">
+          #${index + 1}
+        </div>
 
         <div class="player-info">
           ${emblem}
           <span>${escapeHTML(player.name)}</span>
         </div>
 
-        <div class="tier">${escapeHTML(tier)}</div>
+        <div class="games-cell">
+          ${renderGames(player.name, queue)}
+        </div>
 
-        <div class="lp">${escapeHTML(lp)}</div>
+        <div class="tier">
+          ${escapeHTML(tier)}
+        </div>
 
-        <div class="lp-change">${changeHTML}</div>
+        <div class="lp">
+          ${escapeHTML(lp)}
+        </div>
+
+        <div class="lp-change">
+          ${changeHTML}
+        </div>
+
       </div>
     `;
   }).join("");
@@ -627,9 +879,12 @@ function showQueue(queue, button) {
   );
 
   button.classList.add("active");
+
   renderRanking(queue);
+  loadMatches(queue);
 }
 
+/* LP-Historie */
 async function loadHistory() {
   const days = document.getElementById("historyPeriod").value;
   const info = document.getElementById("comparisonInfo");
@@ -691,6 +946,7 @@ async function loadHistory() {
   }
 }
 
+/* Leaderboard laden */
 async function loadLeaderboard() {
   const ranking = document.getElementById("ranking");
 
@@ -714,6 +970,9 @@ async function loadLeaderboard() {
     renderRanking(currentQueue);
 
     await loadHistory();
+
+    // Match History des aktiven Tabs laden
+    await loadMatches(currentQueue);
 
   } catch (error) {
     ranking.innerHTML = `
