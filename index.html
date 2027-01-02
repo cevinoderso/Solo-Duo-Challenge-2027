@@ -5,68 +5,121 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Solo/Duo Challenge 2027</title>
+
 <style>
 * { box-sizing: border-box; }
+
 body {
   margin: 0;
   background: #0b0e16;
   color: #f4f4fa;
   font-family: Arial, sans-serif;
 }
+
 header {
   text-align: center;
   padding: 55px 20px 35px;
   background: linear-gradient(135deg,#17132b,#25133d,#101522);
   border-bottom: 1px solid #49306b;
 }
-.tag { color: #c49aff; letter-spacing: 4px; font-size: 12px; }
-h1 { font-size: clamp(30px,6vw,52px); margin: 15px 0 8px; }
+
+.tag {
+  color: #c49aff;
+  letter-spacing: 4px;
+  font-size: 12px;
+}
+
+h1 {
+  font-size: clamp(30px,6vw,52px);
+  margin: 15px 0 8px;
+}
+
 .subtitle { color: #a7a5b5; }
-main { max-width: 950px; margin: 35px auto; padding: 0 16px; }
-.tabs { display: flex; gap: 10px; margin-bottom: 20px; }
+
+main {
+  max-width: 1100px;
+  margin: 35px auto;
+  padding: 0 16px;
+}
+
+.tabs {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
 button {
-  background: #1b2030; color: white; border: 1px solid #34394b;
-  padding: 12px 25px; border-radius: 8px; cursor: pointer;
+  background: #1b2030;
+  color: white;
+  border: 1px solid #34394b;
+  padding: 12px 25px;
+  border-radius: 8px;
+  cursor: pointer;
   font-weight: bold;
 }
-button.active { background: #743bc0; border-color: #a56bea; }
-.panel {
-  background: #141927; border: 1px solid #292f42;
-  border-radius: 14px; overflow: hidden;
+
+button.active {
+  background: #743bc0;
+  border-color: #a56bea;
 }
-.panel-title { padding: 20px; font-size: 20px; font-weight: bold; }
+
+.panel {
+  background: #141927;
+  border: 1px solid #292f42;
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.panel-title {
+  padding: 20px;
+  font-size: 20px;
+  font-weight: bold;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+.history-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  color: #9298aa;
+}
+
+.history-controls select {
+  background: #1b2030;
+  color: white;
+  border: 1px solid #49306b;
+  padding: 9px 12px;
+  border-radius: 7px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
 .entry {
   display: grid;
-  grid-template-columns: 90px 1fr 170px 120px;
+  grid-template-columns: 90px 1fr 150px 120px 145px;
   align-items: center;
   gap: 12px;
   padding: 10px 20px;
   border-top: 1px solid #292f42;
 }
-.entry.head { color: #9298aa; font-size: 11px; letter-spacing: 1px; }
+
+.entry.head {
+  color: #9298aa;
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+
 .rank {
   color: #c49aff;
   font-weight: 900;
   font-size: 21px;
   min-width: 35px;
 }
-
-.player {
-  font-weight: bold;
-}
-
-.entry:nth-child(1) .rank {
-  color: #ffd700;
-}
-
-.entry:nth-child(2) .rank {
-  color: #c0c0c0;
-}
-
-.entry:nth-child(3) .rank {
-  color: #cd7f32;
-}
-
 
 .rank-emblem {
   width: 75px;
@@ -76,11 +129,16 @@ button.active { background: #743bc0; border-color: #a56bea; }
   filter: drop-shadow(0 3px 6px rgba(0,0,0,0.35));
 }
 
+.player {
+  font-weight: bold;
+}
+
 .player-info {
   display: flex;
   align-items: center;
   gap: 8px;
 }
+
 .tier {
   display: inline-block;
   position: relative;
@@ -96,47 +154,135 @@ button.active { background: #743bc0; border-color: #a56bea; }
   font-weight: bold;
   letter-spacing: 0.5px;
 }
+
 .lp {
   text-align: center;
   font-weight: bold;
 }
 
+.lp-change {
+  text-align: center;
+  font-weight: bold;
+  font-size: 14px;
+}
+
+.lp-positive { color: #39d98a; }
+.lp-negative { color: #ff626f; }
+.lp-neutral { color: #9298aa; }
+
 .entry.head > div:nth-child(2) {
   text-align: left;
   padding-left: 83px;
 }
-.note { text-align: center; color: #737b90; font-size: 12px; margin: 20px; }
-@media(max-width:600px) {
-  .entry { grid-template-columns: 35px 1fr 75px; padding: 14px 10px; }
-  .entry > :nth-child(3) { display: none; }
+
+.entry.head > div:nth-child(4),
+.entry.head > div:nth-child(5) {
+  text-align: center;
+}
+
+.note {
+  text-align: center;
+  color: #737b90;
+  font-size: 12px;
+  margin: 20px;
+}
+
+@media(max-width:700px) {
+  .entry {
+    grid-template-columns: 35px 1fr 75px 90px;
+    padding: 12px 10px;
+    gap: 5px;
+  }
+
+  .entry > :nth-child(3) {
+    display: none;
+  }
+
+  .rank-emblem {
+    width: 48px;
+    height: 48px;
+  }
+
+  .tier {
+    display: none;
+  }
+
+  .entry.head > div:nth-child(2) {
+    padding-left: 0;
+  }
+
+  .panel-title {
+    font-size: 17px;
+  }
+
+  .history-controls {
+    width: 100%;
+    justify-content: space-between;
+  }
 }
 </style>
 </head>
+
 <body>
+
 <header>
   <div class="tag">LEAGUE OF LEGENDS COMMUNITY EVENT</div>
   <h1>SOLO/DUO CHALLENGE 2027</h1>
   <div class="subtitle">Wer erklimmt die Rangliste?</div>
 </header>
+
 <main>
+
   <div class="tabs">
-    <button class="active" onclick="showQueue('solo',this)">Solo / Duo</button>
-    <button onclick="showQueue('flex',this)">Flex</button>
+    <button class="active" onclick="showQueue('solo',this)">
+      Solo / Duo
+    </button>
+    <button onclick="showQueue('flex',this)">
+      Flex
+    </button>
   </div>
+
   <section class="panel">
-    <div class="panel-title" id="heading">Solo / Duo Rangliste</div>
-    <div class="entry head">
-      <div>RANG</div><div>SPIELER</div><div>LIGA</div><div class="lp">LP</div>
+
+    <div class="panel-title">
+      <span id="heading">Solo / Duo Rangliste</span>
+
+      <div class="history-controls">
+        <label for="historyPeriod">LP-Veränderung:</label>
+
+        <select id="historyPeriod" onchange="loadHistory()">
+          <option value="1">Heute</option>
+          <option value="7">7 Tage</option>
+          <option value="30">30 Tage</option>
+        </select>
+      </div>
     </div>
+
+    <div class="entry head">
+      <div>RANG</div>
+      <div>SPIELER</div>
+      <div>LIGA</div>
+      <div class="lp">LP</div>
+      <div>LP-VERÄNDERUNG</div>
+    </div>
+
     <div id="ranking"></div>
+
   </section>
 </main>
 
 <script>
+const HISTORY_API =
+  "https://solo-duo-challenge-cron.cevin190499.workers.dev/history";
+
 let leaderboardData = {
   solo: [],
   flex: []
 };
+
+let historyData = {};
+
+let currentQueue = "solo";
 
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
@@ -152,49 +298,52 @@ function renderRanking(queue) {
   const heading = document.getElementById("heading");
   const ranking = document.getElementById("ranking");
 
+  currentQueue = queue;
+
   heading.textContent = queue === "solo"
     ? "Solo / Duo Rangliste"
     : "Flex Rangliste";
 
   const tierOrder = [
-  "IRON",
-  "BRONZE",
-  "SILVER",
-  "GOLD",
-  "PLATINUM",
-  "EMERALD",
-  "DIAMOND",
-  "MASTER",
-  "GRANDMASTER",
-  "CHALLENGER"
-];
+    "IRON",
+    "BRONZE",
+    "SILVER",
+    "GOLD",
+    "PLATINUM",
+    "EMERALD",
+    "DIAMOND",
+    "MASTER",
+    "GRANDMASTER",
+    "CHALLENGER"
+  ];
 
-const divisionOrder = ["IV", "III", "II", "I"];
+  const divisionOrder = ["IV", "III", "II", "I"];
 
-const players = [...(leaderboardData[queue] || [])].sort((a, b) => {
-  const rankA = a[queue];
-  const rankB = b[queue];
+  const players = [...(leaderboardData[queue] || [])].sort((a, b) => {
+    const rankA = a[queue];
+    const rankB = b[queue];
 
-  if (!rankA) return 1;
-  if (!rankB) return -1;
+    if (!rankA) return 1;
+    if (!rankB) return -1;
 
-  const tierA = tierOrder.indexOf(rankA.tier);
-  const tierB = tierOrder.indexOf(rankB.tier);
+    const tierA = tierOrder.indexOf(rankA.tier);
+    const tierB = tierOrder.indexOf(rankB.tier);
 
-  if (tierA !== tierB) return tierB - tierA;
+    if (tierA !== tierB) return tierB - tierA;
 
-  const divisionA = divisionOrder.indexOf(rankA.rank);
-  const divisionB = divisionOrder.indexOf(rankB.rank);
+    const divisionA = divisionOrder.indexOf(rankA.rank);
+    const divisionB = divisionOrder.indexOf(rankB.rank);
 
-  if (divisionA !== divisionB) return divisionB - divisionA;
+    if (divisionA !== divisionB) return divisionB - divisionA;
 
-  return (rankB.leaguePoints || 0) - (rankA.leaguePoints || 0);
-});
+    return (rankB.leaguePoints || 0) -
+           (rankA.leaguePoints || 0);
+  });
 
   if (!players.length) {
     ranking.innerHTML = `
       <div class="entry">
-        <div colspan="4">Noch keine Teilnehmer vorhanden.</div>
+        <div>Noch keine Teilnehmer vorhanden.</div>
       </div>`;
     return;
   }
@@ -204,26 +353,62 @@ const players = [...(leaderboardData[queue] || [])].sort((a, b) => {
 
     let tier = "Unranked";
     let lp = "—";
+    let emblem = "";
 
     if (rank) {
-      tier = `${rank.tier} ${rank.rank}`;
+      tier = `${rank.tier} ${rank.rank || ""}`;
       lp = `${rank.leaguePoints} LP`;
+
+      emblem = `
+        <img
+          class="rank-emblem"
+          src="https://raw.communitydragon.org/latest/plugins/rcp-fe-lol-static-assets/global/default/images/ranked-emblem/emblem-${encodeURIComponent(rank.tier.toLowerCase())}.png"
+          alt="${escapeHTML(rank.tier)} Emblem"
+        >
+      `;
     }
 
     if (player.error) {
       tier = "API-Fehler";
       lp = "—";
+      emblem = "";
+    }
+
+    const historyEntry = historyData[
+      `${player.name}_${queue.toUpperCase()}`
+    ];
+
+    let changeHTML = '<span class="lp-neutral">–</span>';
+
+    if (historyEntry && !player.error) {
+      const change = Number(historyEntry.lp_change);
+
+      if (change > 0) {
+        changeHTML =
+          `<span class="lp-positive">+${change} LP</span>`;
+      } else if (change < 0) {
+        changeHTML =
+          `<span class="lp-negative">${change} LP</span>`;
+      } else {
+        changeHTML =
+          '<span class="lp-neutral">0 LP</span>';
+      }
     }
 
     return `
       <div class="entry">
         <div class="rank">#${index + 1}</div>
+
         <div class="player-info">
-  ${rank ? '<img class="rank-emblem" src="https://raw.communitydragon.org/latest/plugins/rcp-fe-lol-static-assets/global/default/images/ranked-emblem/emblem-' + rank.tier.toLowerCase() + '.png" alt="' + escapeHTML(rank.tier) + ' Emblem">' : ""}
-  <span>${escapeHTML(player.name)}</span>
-</div>
+          ${emblem}
+          <span>${escapeHTML(player.name)}</span>
+        </div>
+
         <div class="tier">${escapeHTML(tier)}</div>
+
         <div class="lp">${escapeHTML(lp)}</div>
+
+        <div class="lp-change">${changeHTML}</div>
       </div>
     `;
   }).join("");
@@ -235,7 +420,41 @@ function showQueue(queue, button) {
   );
 
   button.classList.add("active");
+
   renderRanking(queue);
+}
+
+async function loadHistory() {
+  const days = document.getElementById("historyPeriod").value;
+
+  try {
+    const response = await fetch(
+      `${HISTORY_API}?days=${days}`,
+      { cache: "no-store" }
+    );
+
+    if (!response.ok) {
+      throw new Error(`History API Fehler: ${response.status}`);
+    }
+
+    const result = await response.json();
+
+    historyData = {};
+
+    for (const entry of result) {
+      historyData[
+        `${entry.player_name}_${entry.queue}`
+      ] = entry;
+    }
+
+    renderRanking(currentQueue);
+
+  } catch (error) {
+    console.error("History konnte nicht geladen werden:", error);
+
+    historyData = {};
+    renderRanking(currentQueue);
+  }
 }
 
 async function loadLeaderboard() {
@@ -258,26 +477,26 @@ async function loadLeaderboard() {
     leaderboardData.solo = result.participants || [];
     leaderboardData.flex = result.participants || [];
 
-    const activeButton = document.querySelector(".tabs button.active");
-    const queue = activeButton &&
-      activeButton.textContent.toLowerCase().includes("flex")
-      ? "flex"
-      : "solo";
+    renderRanking(currentQueue);
 
-    renderRanking(queue);
+    await loadHistory();
 
   } catch (error) {
     ranking.innerHTML = `
       <div class="entry">
-        <div>Fehler beim Laden der Rangliste: ${escapeHTML(error.message)}</div>
+        <div>Fehler beim Laden der Rangliste:
+          ${escapeHTML(error.message)}
+        </div>
       </div>`;
   }
 }
 
 showQueue("solo", document.querySelector(".tabs button"));
+
 loadLeaderboard();
 
 setInterval(loadLeaderboard, 60000);
 </script>
+
 </body>
 </html>
