@@ -87,6 +87,7 @@ button.active {
   gap: 10px;
   font-size: 12px;
   color: #9298aa;
+  flex-wrap: wrap;
 }
 
 .history-controls select {
@@ -103,7 +104,7 @@ button.active {
   color: #a7a5b5;
   font-size: 11px;
   font-weight: normal;
-  white-space: nowrap;
+  white-space: normal;
 }
 
 .entry {
@@ -126,6 +127,22 @@ button.active {
   font-weight: 900;
   font-size: 21px;
   min-width: 35px;
+}
+
+/* Podiumsfarben */
+.rank.rank-gold {
+  color: #ffd45c;
+  text-shadow: 0 0 12px rgba(255, 212, 92, 0.35);
+}
+
+.rank.rank-silver {
+  color: #d7e0ed;
+  text-shadow: 0 0 12px rgba(215, 224, 237, 0.3);
+}
+
+.rank.rank-bronze {
+  color: #d99462;
+  text-shadow: 0 0 12px rgba(217, 148, 98, 0.3);
 }
 
 .rank-emblem {
@@ -236,7 +253,6 @@ button.active {
   .history-controls {
     width: 100%;
     justify-content: space-between;
-    flex-wrap: wrap;
   }
 
   .comparison-info {
@@ -275,8 +291,9 @@ button.active {
         <label for="historyPeriod">LP-Veränderung:</label>
 
         <select id="historyPeriod" onchange="loadHistory()">
-          <option value="1">Heute</option>
+          <option value="1">24 Stunden</option>
           <option value="7">7 Tage</option>
+          <option value="14">14 Tage</option>
           <option value="30">30 Tage</option>
         </select>
 
@@ -419,11 +436,17 @@ function renderRanking(queue) {
       }
     }
 
+    let rankClass = "";
+
+    if (index === 0) rankClass = "rank-gold";
+    if (index === 1) rankClass = "rank-silver";
+    if (index === 2) rankClass = "rank-bronze";
+
     const penaltyClass = index >= 7 ? "penalty-zone" : "";
 
     return `
       <div class="entry ${penaltyClass}">
-        <div class="rank">#${index + 1}</div>
+        <div class="rank ${rankClass}">#${index + 1}</div>
 
         <div class="player-info">
           ${emblem}
@@ -467,7 +490,6 @@ async function loadHistory() {
 
     const result = await response.json();
 
-    // Die Worker-API liefert ein Objekt mit results.
     const entries = Array.isArray(result.results)
       ? result.results
       : [];
@@ -480,15 +502,24 @@ async function loadHistory() {
       ] = entry;
     }
 
-    if (days === "1") {
-      info.textContent = "";
-    } else if (result.comparisonDays > 0) {
-      info.textContent =
-        result.hasFullPeriod
-          ? `Vergleich: ${result.comparisonDays} Tage`
-          : `Vergleich seit ${result.comparisonDays} Tagen`;
-    } else {
+    if (!entries.length) {
       info.textContent = "Noch keine Vergleichsdaten";
+    } else if (result.hasFullPeriod) {
+      info.textContent = days === "1"
+        ? "Vollständiger 24-Stunden-Vergleich"
+        : `Vollständiger ${days}-Tage-Vergleich`;
+    } else {
+      const hours = Number(result.comparisonHours) || 0;
+
+      if (days === "1") {
+        info.textContent =
+          `Vergleich seit ${hours.toFixed(1)} Stunden – noch keine vollständigen 24 Stunden`;
+      } else {
+        const availableDays = Number(result.comparisonDays) || 0;
+
+        info.textContent =
+          `Vergleich seit ${availableDays.toFixed(1)} Tagen – noch keine vollständige ${days}-Tage-Historie`;
+      }
     }
 
     renderRanking(currentQueue);
