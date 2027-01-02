@@ -1,5 +1,4 @@
 
-
 const PARTICIPANTS = [
   { name: "Cevin", gameName: "Cevin", tagLine: "Cevin" },
   { name: "Fate", gameName: "Eros", tagLine: "AH89" },
@@ -33,7 +32,6 @@ async function riotFetch(url, apiKey) {
 function calculateTotalLP(rank) {
   if (!rank) return null;
 
-  // Master+ verwenden eine gemeinsame LP-Basis
   const apexTiers = ["MASTER", "GRANDMASTER", "CHALLENGER"];
 
   if (apexTiers.includes(rank.tier)) {
@@ -59,32 +57,93 @@ function calculateTotalLP(rank) {
     rank.leaguePoints;
 }
 
+// Letzte Snapshots aller Teilnehmer mit EINER Abfrage laden
+async function loadLatestSnapshots(db) {
+  const queues = ["SOLO", "FLEX"];
+
+  const requested = PARTICIPANTS.flatMap(player =>
+    queues.map(queue => ({
+      playerName: player.name,
+      queue
+    }))
+  );
+
+  const values = requested
+    .map(() => "(?, ?)")
+    .join(", ");
+
+  const bindings = requested.flatMap(item => [
+    item.playerName,
+    item.queue
+  ]);
+
+  const result = await db.prepare(`
+    WITH requested(player_name, queue) AS (
+      VALUES ${values}
+    )
+    SELECT
+      s.player_name,
+      s.queue,
+      s.tier,
+      s.division,
+      s.league_points,
+      s.total_lp,
+      s.captured_at
+    FROM requested r
+    JOIN rank_snapshots s
+      ON s.id = (
+        SELECT p.id
+        FROM rank_snapshots p
+        WHERE p.player_name = r.player_name
+          AND p.queue = r.queue
+        ORDER BY p.captured_at DESC
+        LIMIT 1
+      )
+  `).bind(...bindings).all();
+
+  const snapshots = new Map();
+
+  for (const entry of result.results) {
+    snapshots.set(
+      `${entry.player_name}_${entry.queue}`,
+      entry
+    );
+  }
+
+  return snapshots;
+}
+
 // Speichert nur Änderungen und tägliche Kontrollstände
-async function saveRankSnapshot(db, playerName, queue, rank, capturedAt) {
-  if (!rank) return;
+async function saveRankSnapshot(
+  db,
+  playerName,
+  queue,
+  rank,
+  capturedAt,
+  previousSnapshots
+) {
+  if (!rank || !previousSnapshots) return;
 
   const totalLP = calculateTotalLP(rank);
 
   if (totalLP === null) return;
+
+  const key = `${playerName}_${queue}`;
 
   const berlinDate = new Date(capturedAt).toLocaleDateString(
     "sv-SE",
     { timeZone: "Europe/Berlin" }
   );
 
-  const previous = await db.prepare(`
-    SELECT tier, division, league_points, total_lp, captured_at
-    FROM rank_snapshots
-    WHERE player_name = ? AND queue = ?
-    ORDER BY captured_at DESC
-    LIMIT 1
-  `).bind(playerName, queue).first();
+  const previous = previousSnapshots.get(key);
 
   let shouldSave = !previous;
 
   if (previous) {
     const previousDate = new Date(previous.captured_at)
-      .toLocaleDateString("sv-SE", { timeZone: "Europe/Berlin" });
+      .toLocaleDateString("sv-SE", {
+        timeZone: "Europe/Berlin"
+      });
 
     const rankChanged =
       previous.total_lp !== totalLP ||
@@ -119,6 +178,17 @@ async function saveRankSnapshot(db, playerName, queue, rank, capturedAt) {
     totalLP,
     capturedAt
   ).run();
+
+  // Lokalen Vergleichswert aktualisieren
+  previousSnapshots.set(key, {
+    player_name: playerName,
+    queue,
+    tier: rank.tier,
+    division: rank.rank || null,
+    league_points: rank.leaguePoints,
+    total_lp: totalLP,
+    captured_at: capturedAt
+  });
 }
 
 export async function onRequestGet({ env }) {
@@ -132,17 +202,37 @@ export async function onRequestGet({ env }) {
   const results = [];
   const capturedAt = new Date().toISOString();
 
+  // Historische Vergleichswerte einmalig laden
+  let previousSnapshots = null;
+
+  if (env.DB) {
+    try {
+      previousSnapshots = await loadLatestSnapshots(env.DB);
+    } catch (dbError) {
+      console.error(
+        "D1 Snapshot-Abfrage fehlgeschlagen:",
+        dbError
+      );
+    }
+  }
+
   for (const player of PARTICIPANTS) {
     try {
       const accountUrl =
         `https://${ROUTING_REGION}.api.riotgames.com/riot/account/v1/accounts/by-riot-id/${encodeURIComponent(player.gameName)}/${encodeURIComponent(player.tagLine)}`;
 
-      const account = await riotFetch(accountUrl, env.RIOT_API_KEY);
+      const account = await riotFetch(
+        accountUrl,
+        env.RIOT_API_KEY
+      );
 
       const leagueUrl =
         `https://${PLATFORM}.api.riotgames.com/lol/league/v4/entries/by-puuid/${encodeURIComponent(account.puuid)}`;
 
-      const leagues = await riotFetch(leagueUrl, env.RIOT_API_KEY);
+      const leagues = await riotFetch(
+        leagueUrl,
+        env.RIOT_API_KEY
+      );
 
       const solo = leagues.find(
         entry => entry.queueType === "RANKED_SOLO_5x5"
@@ -153,14 +243,24 @@ export async function onRequestGet({ env }) {
       );
 
       // Datenbank-Speicherung
-      if (env.DB) {
+      if (env.DB && previousSnapshots) {
         try {
           await saveRankSnapshot(
-            env.DB, player.name, "SOLO", solo, capturedAt
+            env.DB,
+            player.name,
+            "SOLO",
+            solo,
+            capturedAt,
+            previousSnapshots
           );
 
           await saveRankSnapshot(
-            env.DB, player.name, "FLEX", flex, capturedAt
+            env.DB,
+            player.name,
+            "FLEX",
+            flex,
+            capturedAt,
+            previousSnapshots
           );
         } catch (dbError) {
           console.error(
